@@ -137,6 +137,10 @@ New Features
   (:mr:`1542`)
 * Repeated email-based join requests for a pending subscription now resend
   the existing confirmation email. (:issue:`1267`)
+* There is a new ``decorate_plain_text_in_place`` setting in the ``mailman``
+  section of mailman.cfg.  This defaults to ``yes`` to keep current behavior
+  but can be set to ``no`` to decorate text/plain messages by wrapping them in
+  multipart/mixed, as other content types are.
 
 Other
 -----
