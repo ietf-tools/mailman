@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-10-25 13:45-0700\n"
-"PO-Revision-Date: 2026-11-14 01:23+0000\n"
+"PO-Revision-Date: 2026-11-14 19:58+0000\n"
 "Last-Translator: Zeno Tajoli <zenotajoli@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Italian <https://hosted.weblate.org/projects/gnu-mailman/"
 "mailman/it/>\n"
@@ -38,7 +38,7 @@ msgstr "${mlist.display_name} mailing list messaggio sonda"
 #: src/mailman/app/bounces.py:269
 #, python-brace-format
 msgid "${mlist.display_name} uncaught bounce notification"
-msgstr ""
+msgstr "${mlist.display_name} notifica di rimbalzo non accolta"
 
 #: src/mailman/app/membership.py:147
 #, python-brace-format
@@ -50,6 +50,9 @@ msgid ""
 "The content of this message was lost. It was probably cross-posted to\n"
 "multiple lists and previously handled on another list.\n"
 msgstr ""
+"Il contenuto di questo messaggio è stato perso. Probabilmente è stato "
+"mandato attraverso\n"
+"più liste e precedentemente gestito in un altra lista.\n"
 
 #: src/mailman/app/moderator.py:131
 #, python-brace-format
@@ -110,7 +113,7 @@ msgstr "Iscrizione di ${member} disabilitata per la lista ${mlist.display_name}"
 #: src/mailman/app/notifications.py:209
 #, python-brace-format
 msgid "${member}'s bounce score incremented on ${mlist.display_name}"
-msgstr ""
+msgstr "${member} punteggio di rimbalzo incrementato su ${mlist.display_name}"
 
 #: src/mailman/app/notifications.py:236
 #, python-brace-format
@@ -163,10 +166,14 @@ msgid ""
 "    Running mailman commands as root is not recommended and mailman will\n"
 "    refuse to run as root unless this option is specified."
 msgstr ""
+"    Eseguire comandi mailman come root non è raccomandato e mailman si\n"
+"    rifiuterà di eseguirli come root a meno che questa opzione non sia "
+"specificata."
 
 #: src/mailman/bin/mailman.py:130
 msgid "    If you are sure you want to run as root, specify --run-as-root."
 msgstr ""
+"    Se sei sicuro di voler eseguire come root, specificare --run-as-root."
 
 #: src/mailman/bin/master.py:192
 msgid ""
@@ -498,7 +505,7 @@ msgstr "L'iscrizione è bannata (ignorata): ${email}"
 #: src/mailman/commands/cli_syncmembers.py:90
 #, python-brace-format
 msgid "Subscription already pending (skipping): ${email}"
-msgstr ""
+msgstr "Iscrizione già in sospeso (skipping): ${email}"
 
 #: src/mailman/commands/cli_addmembers.py:120
 msgid ""
@@ -554,18 +561,20 @@ msgstr "Lista non presente: ${listspec}"
 #: src/mailman/commands/cli_admins.py:51
 #, python-brace-format
 msgid "${email} is already a ${role.name} of ${mlist.fqdn_listname}"
-msgstr ""
+msgstr "${email} è già un ${role.name} di ${mlist.fqdn_listname}"
 
 #: src/mailman/commands/cli_admins.py:59
 #, python-brace-format
 msgid "${email} is not a ${role.name} of ${mlist.fqdn_listname}"
-msgstr ""
+msgstr "${email} non è un ${role.name} di ${mlist.fqdn_listname}"
 
 #: src/mailman/commands/cli_admins.py:67
 msgid ""
 "    Add and/or delete owners and moderators of a list.\n"
 "    "
 msgstr ""
+"    Aggiungere e/o eliminare i proprietari e i moderatori di una lista.\n"
+"    "
 
 #: src/mailman/commands/cli_admins.py:72
 msgid ""
@@ -575,6 +584,13 @@ msgid ""
 "    to add multiple users.\n"
 "    "
 msgstr ""
+"    Utente da aggiungere con il ruolo indicato. Questo può essere un "
+"indirizzo e-mail o, se\n"
+"    citato, qualsiasi nome visualizzato e indirizzo e-mail parseable da\n"
+"    email.utils.parseaddr. Ad esempio, 'Jane Doe <jane@example.com>'. Può "
+"essere ripetuto\n"
+"    per aggiungere più utenti.\n"
+"    "
 
 #: src/mailman/commands/cli_admins.py:80
 msgid ""
@@ -582,6 +598,9 @@ msgid ""
 "    May be repeated to delete multiple users.\n"
 "    "
 msgstr ""
+"    Indirizzo e-mail dell'utente da rimuovere dal ruolo dato.\n"
+"    Può essere ripetuto per eliminare più utenti.\n"
+"    "
 
 #: src/mailman/commands/cli_admins.py:87
 msgid ""
@@ -589,15 +608,19 @@ msgid ""
 "    If not given, then 'owner' role is assumed.\n"
 "    "
 msgstr ""
+"    Il ruolo da aggiungere/eliminare. Questo può essere \"proprietario\" o "
+"\"moderatore\".\n"
+"    Se non è dato, si assume il ruolo di \"proprietario\".\n"
+"    "
 
 #: src/mailman/commands/cli_admins.py:99
 msgid "Nothing to add or delete."
-msgstr ""
+msgstr "Niente da aggiungere o cancellare."
 
 #: src/mailman/commands/cli_admins.py:103 src/mailman/commands/cli_admins.py:106
 #, python-brace-format
 msgid "Invalid email address: ${email}"
-msgstr ""
+msgstr "Indirizzo email non valido: ${email}"
 
 #: src/mailman/commands/cli_aliases.py:33
 msgid "Regenerate the aliases appropriate for your MTA."
@@ -613,26 +636,30 @@ msgid ""
 "    new_address.\n"
 "    "
 msgstr ""
+"    Modificare l'indirizzo e-mail di un utente da vecchi _mail a nuovo_mail "
+"conservando\n"
+"    le maiuscole/minuscole nel nuovo email.\n"
+"    "
 
 #: src/mailman/commands/cli_changeaddress.py:45
 msgid "Address {} not found."
-msgstr ""
+msgstr "Indirizzo {} non trovato."
 
 #: src/mailman/commands/cli_changeaddress.py:47
 msgid "Address {} is not a valid email address."
-msgstr ""
+msgstr "L'indirizzo {} non è un indirizzo email valido."
 
 #: src/mailman/commands/cli_changeaddress.py:50
 msgid "Addresses are not different.  Nothing to change."
-msgstr ""
+msgstr "Gli indirizzi non sono diversi. Niente da cambiare."
 
 #: src/mailman/commands/cli_changeaddress.py:53
 msgid "Address {} already exists; can't change."
-msgstr ""
+msgstr "L'indirizzo {} esiste già; non può cambiare."
 
 #: src/mailman/commands/cli_changeaddress.py:58
 msgid "Address changed from {} to {}."
-msgstr ""
+msgstr "Indirizzo cambiato da {} a {}."
 
 #: src/mailman/commands/cli_conf.py:53
 msgid "Print the Mailman configuration."
@@ -790,6 +817,10 @@ msgstr "Riapertura dei sottoprocessi di Mailman"
 #: src/mailman/commands/cli_control.py:210
 msgid "Stop and restart the Mailman runner subprocesses. Note: runners that have died and are not currently running will not be restarted by this command. To restart dead runners, use mailman stop followed by mailman start."
 msgstr ""
+"Fermare e riavviare i sottoprocessi di Mailman. Nota: i sottoprocessi che "
+"sono morti e non sono attualmente in esecuzione non saranno riavviati da "
+"questo comando. Per riavviare i sottoprocessi morti, usare 'mailman stop' "
+"seguito da 'mailman start'."
 
 #: src/mailman/commands/cli_control.py:223
 msgid "Restarting the Mailman runners"
@@ -959,24 +990,34 @@ msgid ""
 "    string works best.\n"
 "    "
 msgstr ""
+"    Visualizza tutte le iscrizioni di un utente o di utenti con un indirizzo "
+"che corrisponde\n"
+"    al modello. Perché parte del processo comporta la conversione del "
+"modello\n"
+"    in una query SQL con wildcards, il modello dovrebbe essere semplice. Una "
+"semplice\n"
+"    stringa funziona meglio.\n"
+"    "
 
 #: src/mailman/commands/cli_findmember.py:91
 msgid ""
 "    Display only memberships with the given role.  If not given, 'all' role,\n"
 "    i.e. all roles, is the default."
 msgstr ""
+"    Visualizza solo i membri con il ruolo dato. Se non dato, \n"
+"     tutti i ruoli ('all') è il default."
 
 #: src/mailman/commands/cli_findmember.py:115
 msgid "Email: {}"
-msgstr ""
+msgstr "Email: {}"
 
 #: src/mailman/commands/cli_findmember.py:119
 msgid "List: {}"
-msgstr ""
+msgstr "Lista: {}"
 
 #: src/mailman/commands/cli_findmember.py:122
 msgid "{}"
-msgstr ""
+msgstr "{}"
 
 #: src/mailman/commands/cli_gatenews.py:169
 msgid "Poll the NNTP server for messages to be gatewayed to mailing lists."
@@ -989,6 +1030,10 @@ msgid ""
 "    If you want to run it manually, set _MAILMAN_GATENEWS_NNTP in the\n"
 "    environment."
 msgstr ""
+"    Il comando gatenews viene eseguito periodicamente dal nntp runner.\n"
+"    Se lo stai eseguendo tramite cron, dovresti rimuoverlo dal crontab.\n"
+"    Se si desidera eseguire manualmente, imposta MAILMAN GATENEWS NNTP in\n"
+"    nelle variabili d'ambiente."
 
 #: src/mailman/commands/cli_help.py:32
 msgid "Show this help message and exit."
@@ -1155,7 +1200,7 @@ msgstr ""
 
 #: src/mailman/commands/cli_lists.py:149
 msgid "    Specify a list style name."
-msgstr ""
+msgstr "    Specifica uno stile nome della lista."
 
 #: src/mailman/commands/cli_lists.py:154
 msgid ""
@@ -1182,7 +1227,7 @@ msgstr ""
 #: src/mailman/commands/cli_lists.py:175
 #, python-brace-format
 msgid "Invalid language code: ${language}"
-msgstr ""
+msgstr "Codice di lingua invalido: ${language}"
 
 #: src/mailman/commands/cli_lists.py:191
 #, python-brace-format
@@ -1192,7 +1237,7 @@ msgstr "Indirizzo del proprietario non valido: ${invalid}"
 #: src/mailman/commands/cli_lists.py:194
 #, python-brace-format
 msgid "Unknown list style name: ${style_name}"
-msgstr ""
+msgstr "Nome stile lista sconosciuto: ${style_name}"
 
 #: src/mailman/commands/cli_lists.py:198
 #, python-brace-format
@@ -1221,7 +1266,7 @@ msgstr "Nuova lista: ${fqdn_listname}"
 
 #: src/mailman/commands/cli_lists.py:237
 msgid "Remove a mailing list (does not remove archives)."
-msgstr ""
+msgstr "Rimuovere una mailing list (non rimuove gli archivi)."
 
 #: src/mailman/commands/cli_lists.py:241
 msgid "Suppress status messages"
@@ -1250,18 +1295,28 @@ msgid ""
 "    to stdout is the default mode.\n"
 "    "
 msgstr ""
+"    Mostra i membri della lista.\n"
+"    La visualizzazione può essere personalizzata con filtri.\n"
+"    Senza opzioni fornite, mostrare i membri della mailing list\n"
+"     sullo stdout è la modalità predefinita.\n"
+"    "
 
 #: src/mailman/commands/cli_members.py:130
 msgid ""
 "    [MODE] Add all member addresses in FILENAME.  This option is removed.\n"
 "    Use 'mailman addmembers' instead."
 msgstr ""
+"    [MODE] Aggiungi tutti gli indirizzi dei membri in FILENAME. Questa "
+"opzione viene rimossa.\n"
+"    Utilizza 'mailman addmembers' invece."
 
 #: src/mailman/commands/cli_members.py:136
 msgid ""
 "    [MODE] Delete all member addresses found in FILENAME.\n"
 "    This option is removed. Use 'mailman delmembers' instead."
 msgstr ""
+"    [MODE] Elimina tutti i membri trovati in FILENAME.\n"
+"    Questa opzione è stata rimossa. Utilizzare 'mailman delmembers' invece."
 
 #: src/mailman/commands/cli_members.py:142
 msgid ""
@@ -1269,12 +1324,19 @@ msgid ""
 "    with the member addresses found in FILENAME.\n"
 "    This option is removed. Use 'mailman syncmembers' instead."
 msgstr ""
+"    [MODE] Sincronizza tutti gli indirizzi dei membri della mailing list "
+"specificata\n"
+"    con gli indirizzi dei membri trovati in FILENAME.\n"
+"    Questa opzione è stata rimossa. Utilizzare 'mailman syncmembers' invece."
 
 #: src/mailman/commands/cli_members.py:149
 msgid ""
 "    Display output to FILENAME instead of stdout.  FILENAME\n"
 "    can be '-' to indicate standard output."
 msgstr ""
+"    [MODE] Scrive l'output in FILENAME al posto dello standard output.  "
+"FILENAME\n"
+"    può essere '-' per indicare lo standard output."
 
 #: src/mailman/commands/cli_members.py:156
 msgid ""
@@ -1283,14 +1345,19 @@ msgid ""
 "    or 'administrator' (i.e. owners and moderators).\n"
 "    If not given, then 'member' role is assumed."
 msgstr ""
+"    Mostra solo i membri con un dato ruolo.\n"
+"    Il ruolo può essere 'any', 'member', 'nonmember', 'owner', 'moderator',\n"
+"    o 'administrator' (comprende proprietari e moderatori).\n"
+"    Se non specificato, chi è 'member'."
 
 #: src/mailman/commands/cli_members.py:164
 msgid "    Display only regular delivery members."
-msgstr ""
+msgstr "    Visualizza solo i membri con consegna regolare."
 
 #: src/mailman/commands/cli_members.py:181
 msgid "    This option has no effect. It exists for backwards compatibility only."
 msgstr ""
+"    Questa opzione non ha effetto. Esiste solo per la retrocompatibilità."
 
 #: src/mailman/commands/cli_members.py:187
 msgid ""
@@ -1298,6 +1365,10 @@ msgid ""
 "    'any' means any digest type, 'plaintext' means only plain text (rfc 1153)\n"
 "    type digests, 'mime' means MIME type digests."
 msgstr ""
+"    Mostra solo i membri di raggruppamento a seconda\n"
+"    del tipo.  'any' significa di ogni tipo di raggruppamento, 'plaintext'\n"
+"    per i membri cha hanno scelto plain text (rfc 1153) e 'mime' per i "
+"regruppamenti di tipo MIME."
 
 #: src/mailman/commands/cli_members.py:195
 msgid ""
@@ -1310,6 +1381,14 @@ msgid ""
 "    administrator or moderator, and 'unknown' means that delivery was disabled\n"
 "    for unknown (legacy) reasons."
 msgstr ""
+"    Mostra solo i membri con una specifico modo di\n"
+"    consegna. 'enabled' se la consegna è abilita, 'any' se la consegna\n"
+"    è disabilitata per qualsiasi ragione, 'byuser' se la consegna è\n"
+"    disabilitata dall'utente, 'bybounces' se la consegna è stata\n"
+"    disabilita per troppi respingimenti, 'byadmin' se la consegna è\n"
+"    stata disabilita da gli amministratori o moderatori e 'unknown' se\n"
+"    la consegna è stata disabilita per ragioni sconosciute (esempio\n"
+"    per import da sistemi legacy)."
 
 #: src/mailman/commands/cli_notify.py:40
 msgid "Notify list owners/moderators of pending requests."
@@ -1378,6 +1457,8 @@ msgid ""
 "Missing data for request {}\n"
 "\n"
 msgstr ""
+"Dati mancanti per richiesta {}\n"
+"\n"
 
 #: src/mailman/commands/cli_qfile.py:38
 msgid "Get information out of a queue file."
@@ -1509,11 +1590,14 @@ msgid ""
 "    Discard shunted messages instead of moving them back to their original\n"
 "    queue."
 msgstr ""
+"    Scarta tutti i messaggi deviati invece di riportarlio alla loro coda\n"
+"    originale."
 
 #: src/mailman/commands/cli_unshunt.py:61
 #, python-brace-format
 msgid "Cannot unshunt message ${filebase}, skipping: ${error}"
 msgstr ""
+"Impossibile ripristinare il messaggio deviato ${filebase}, salto:${error}"
 
 #: src/mailman/commands/cli_version.py:32
 msgid "Display Mailman's version."
@@ -1748,7 +1832,7 @@ msgstr "La variabile 'm' è la lista ${listspec}"
 
 #: src/mailman/commands/eml_confirm.py:43
 msgid "Confirm a subscription or held message request."
-msgstr ""
+msgstr "Conferma una iscrizione o blocca il messaggio di richiesta."
 
 #: src/mailman/commands/eml_confirm.py:50
 msgid "No confirmation token found"
@@ -1764,12 +1848,12 @@ msgstr "Confermata"
 
 #: src/mailman/commands/eml_confirm.py:112
 msgid "Invalid Approved: password"
-msgstr ""
+msgstr "Approvazione invalida: password"
 
 #: src/mailman/commands/eml_confirm.py:115
 #, python-brace-format
 msgid "Message ${message}"
-msgstr ""
+msgstr "Messaggio {message}"
 
 #: src/mailman/commands/eml_echo.py:36
 msgid "Echo back your arguments."
@@ -1959,7 +2043,7 @@ msgstr "Sopprimi i duplicati dello stesso messaggio."
 
 #: src/mailman/handlers/check_dmarc.py:46
 msgid "Check whether to Apply DMARC mitigations."
-msgstr ""
+msgstr "Controllare se applicare mitigazioni DMARC."
 
 #: src/mailman/handlers/cleanse.py:42
 msgid "Cleanse certain headers from all messages."
@@ -2001,6 +2085,10 @@ msgid ""
 "authorized for delivery.  The original message as received by Mailman is\n"
 "attached.\n"
 msgstr ""
+"Il tuo messaggio urgente alla lista ${mlist.display_name} non è stato "
+"autorizzato\n"
+"per la spedizione.  Il messaggio originale ricevuto da Mailman\n"
+"è allegato.\n"
 
 #: src/mailman/handlers/mime_delete.py:63
 #, python-brace-format
@@ -2028,6 +2116,10 @@ msgid ""
 "Mailman's content filtering has removed the\n"
 "following MIME parts from this message.\n"
 msgstr ""
+"\n"
+"___________________________________________\n"
+"Il filtro sui contenuti di Mailman ha rimosso\n"
+"questi parti MIME dq questo messaggio.\n"
 
 #: src/mailman/handlers/mime_delete.py:111
 msgid "The message's content type was explicitly disallowed"
@@ -2054,12 +2146,14 @@ msgid ""
 "\n"
 "Replaced multipart/alternative part with first alternative.\n"
 msgstr ""
+"\n"
+"Sostituito una sezionemultipart/altenative con la prima alternativa.\n"
 
 #: src/mailman/handlers/mime_delete.py:269 src/mailman/handlers/mime_delete.py:276
 #: src/mailman/handlers/mime_delete.py:285 src/mailman/handlers/mime_delete.py:291
 #, python-brace-format
 msgid "Name: ${fname}\n"
-msgstr ""
+msgstr "Nome: ${fname}\n"
 
 #: src/mailman/handlers/mime_delete.py:404
 msgid "Filter the MIME content of messages."
@@ -2117,22 +2211,25 @@ msgstr "Effettua il controllo di autenticazione e aggiungi l'intestazione Authen
 #: src/mailman/interfaces/member.py:124
 #, python-brace-format
 msgid "${self.email} is already a member of mailing list ${self.fqdn_listname}"
-msgstr ""
+msgstr "${self.email} è già un membro della mailing list ${self.fqdn_listname}"
 
 #: src/mailman/interfaces/member.py:127
 #, python-brace-format
 msgid "${self.email} is already an owner of mailing list ${self.fqdn_listname}"
 msgstr ""
+"${self.email} è già un proprietario della mailing list ${self.fqdn_listname}"
 
 #: src/mailman/interfaces/member.py:130
 #, python-brace-format
 msgid "${self.email} is already a moderator of mailing list ${self.fqdn_listname}"
 msgstr ""
+"${self.email} è già un moderatore della mailing list ${self.fqdn_listname}"
 
 #: src/mailman/interfaces/member.py:133
 #, python-brace-format
 msgid "${self.email} is already a non-member of mailing list ${self.fqdn_listname}"
 msgstr ""
+"${self.email} è già un non-membro della mailing list ${self.fqdn_listname}"
 
 #: src/mailman/interfaces/pipeline.py:53
 msgid "[No details are available]"
@@ -2184,15 +2281,15 @@ msgstr "Il mittente del messaggio {} è precluso da questa lista"
 
 #: src/mailman/rules/digests.py:43
 msgid "Catch messages with digest Subject or boilerplate quote."
-msgstr ""
+msgstr "Intercetta i messaggi con oggetto “digest” o con citazione standard."
 
 #: src/mailman/rules/digests.py:58
 msgid "Message has a digest subject"
-msgstr ""
+msgstr "Il messaggio ha un oggetto in formato digest"
 
 #: src/mailman/rules/digests.py:89
 msgid "Message quotes digest boilerplate"
-msgstr ""
+msgstr "Il messaggio cita semplicemente i soli digest"
 
 #: src/mailman/rules/dmarc.py:316
 msgid "Find DMARC policy of From: domain."
@@ -2227,7 +2324,7 @@ msgstr "Intercetta i messaggi con una destinazione implicita."
 
 #: src/mailman/rules/implicit_dest.py:92
 msgid "List is not explicitly addressed"
-msgstr ""
+msgstr "La lista non indicata esplicitamente"
 
 #: src/mailman/rules/loop.py:32
 msgid "Look for a posting loop."
@@ -2447,7 +2544,7 @@ msgstr "Spec errata per sottoprocesso: ${value}"
 
 #: src/mailman/utilities/scrubber.py:48 src/mailman/utilities/scrubber.py:49
 msgid "not available"
-msgstr ""
+msgstr "non disponibile"
 
 #: src/mailman/utilities/scrubber.py:50
 #, python-brace-format
@@ -2458,10 +2555,16 @@ msgid ""
 "Size: ${size} bytes\n"
 "Desc: ${desc}\n"
 msgstr ""
+"È stata rimossa una parte del messaggio incompatibile con il formato "
+"scelto...\n"
+"Nome: ${filename}\n"
+"Tipo: ${ctype}\n"
+"Dimensione: ${size} bytes\n"
+"Desc: ${desc}\n"
 
 #: src/mailman/utilities/scrubber.py:58
 msgid "-------------- next part --------------\n"
-msgstr ""
+msgstr "-------------- next part --------------\n"
 
 msgid "domain:admin:notice:new-list.txt"
 msgstr ""
@@ -2538,9 +2641,16 @@ msgstr ""
 
 msgid "list:admin:notice:increment.txt"
 msgstr ""
+"Il punteggio di rimbalzo di $member su $listname è stato incrementato.\n"
+"\n"
+"L'attivazione di DSN se disponibile è allegata."
 
 msgid "list:admin:notice:pending.txt"
 msgstr ""
+"La lista $listname ha $count richieste di moderazione in attesa.\n"
+"\n"
+"$data\n"
+"Si prega di pgestirle il prima possibile."
 
 msgid "list:admin:notice:removal.txt"
 msgstr "${member} è stato annullato da ${listname} a causa di un numero eccessivo di rimbalzi."
@@ -2559,7 +2669,7 @@ msgid "list:admin:notice:unsubscribe.txt"
 msgstr "${member} è stato rimosso da ${display_name}."
 
 msgid "list:member:digest:header.txt"
-msgstr ""
+msgstr " "
 
 msgid "list:member:digest:masthead.txt"
 msgstr ""
@@ -2583,7 +2693,7 @@ msgstr ""
 "Per annullare l'iscrizione invia un'email a ${short_listname}-leave@${domain}"
 
 msgid "list:member:regular:header.txt"
-msgstr ""
+msgstr " "
 
 msgid "list:user:action:invite.txt"
 msgstr ""
@@ -2658,7 +2768,7 @@ msgstr ""
 "    ${owner_email}"
 
 msgid "list:user:notice:goodbye.txt"
-msgstr ""
+msgstr " "
 
 msgid "list:user:notice:hold.txt"
 msgstr ""
