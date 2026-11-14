@@ -1,0 +1,3 @@
+Il punteggio di rimbalzo di $member su $listname è stato incrementato.
+
+L'attivazione di DSN se disponibile è allegata.

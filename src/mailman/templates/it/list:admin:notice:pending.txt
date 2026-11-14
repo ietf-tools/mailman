@@ -1,0 +1,4 @@
+La lista $listname ha $count richieste di moderazione in attesa.
+
+$data
+Si prega di pgestirle il prima possibile.
