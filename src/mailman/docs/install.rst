@@ -50,6 +50,11 @@ or if you have a GitLab account and prefer ssh::
 Running Mailman 3
 =================
 
+.. warning::
+   Do not install or run Mailman as the ``root`` user. You should create a
+   dedicated system user (normally called ``mailman``) that owns the Mailman
+   Core installation.
+
 .. ATTENTION::
    The Mailman command line interface requires a properly configured UTF-8
    locale.  This is because the Core is implemented in `Python 3 and uses the
