@@ -51,6 +51,7 @@ class TestSystemConfiguration(unittest.TestCase):
             html_to_plain_text_command='/usr/bin/lynx -dump $filename',
             layout='testing',
             listname_chars='[-_.0-9a-z]',
+            loop_check_header_name='X-Loop',
             masthead_threshold='4',
             mitigate_owner_mail='no',
             moderator_request_life='180d',

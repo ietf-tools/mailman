@@ -57,6 +57,17 @@ class TestCookHeaders(unittest.TestCase):
                 # LP: #1130696 would raise an AttributeError on .sender
                 self.fail(error)
 
+    def test_loop_header(self):
+        msg = mfs("""\
+From: anne@example.com
+To: ant@example.com
+Subject: A subject
+
+A message body.
+""")
+        cook_headers.process(self._mlist, msg, {})
+        self.assertEqual(msg['X-Loop'], self._mlist.posting_address)
+
     def test_uheader_multiline(self):
         # Multiline headers should be truncated (GL#273).
         mark = LogFileMark('mailman.error')
@@ -86,6 +97,7 @@ To: ant@example.com
 Subject: A subject
 X-Mailman-Version: X.Y
 Precedence: list
+X-Loop: ant@example.com
 Reply-To: "A multiline [...]" <ant@example.com>
 
 More things to say.
@@ -109,6 +121,7 @@ To: ant@example.com
 Subject: A subject
 X-Mailman-Version: X.Y
 Precedence: list
+X-Loop: ant@example.com
 Reply-To: =?utf-8?b?U29tZSBDb2ZmZWUg4piV?= <ant@example.com>
 
 More things to say.
@@ -136,6 +149,7 @@ To: ant@example.com
 Subject: A subject
 X-Mailman-Version: X.Y
 Precedence: list
+X-Loop: ant@example.com
 Reply-To: my-list@example.com
 Cc: cperson@example.com
 

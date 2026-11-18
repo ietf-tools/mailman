@@ -17,6 +17,7 @@
 
 """Look for a posting loop."""
 
+from mailman.config import config
 from mailman.core.i18n import _
 from mailman.interfaces.rules import IRule
 from public import public
@@ -35,9 +36,14 @@ class Loop:
     def check(self, mlist, msg, msgdata):
         """See `IRule`."""
         # Has this message already been posted to this list?
-        list_posts = set(value.strip().lower()
-                         for value in msg.get_all('list-post', []))
-        if mlist.posting_address in list_posts:
+        if not config.mailman.loop_check_header_name:
+            return False
+        values = {
+            value.strip().lower()
+            for value in msg.get_all(
+                config.mailman.loop_check_header_name, [])
+        }
+        if mlist.posting_address in values:
             msgdata['moderation_sender'] = msg.sender
             with _.defer_translation():
                 # This will be translated at the point of use.

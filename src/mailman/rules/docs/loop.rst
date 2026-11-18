@@ -2,8 +2,9 @@
 Posting loops
 =============
 
-To avoid a posting loop, Mailman has a rule to check for the existence of an
-RFC 2369 ``List-Post:`` header with the value of the list's posting address.
+To avoid a posting loop, Mailman has a rule to check for the existence of a
+configurable header, defaulting to ``X-Loop``, with the value of the list's
+posting address.
 
     >>> from mailman.app.lifecycle import create_list
     >>> mlist = create_list('_xtest@example.com')
@@ -26,26 +27,26 @@ The header could be missing, in which case the rule does not match.
 
 The header could be present, but not match the list's posting address.
 
-    >>> msg['List-Post'] = 'not-this-list@example.com'
+    >>> msg['X-Loop'] = 'not-this-list@example.com'
     >>> rule.check(mlist, msg, {})
     False
 
 If the header is present and does match the posting address, the rule
 matches.
 
-    >>> del msg['list-post']
-    >>> msg['List-Post'] = mlist.posting_address
+    >>> del msg['X-Loop']
+    >>> msg['X-Loop'] = mlist.posting_address
     >>> rule.check(mlist, msg, {})
     True
 
-Even if there are multiple ``List-Post:`` headers, as long as one with the
+Even if there are multiple ``X-Loop:`` headers, as long as one with the
 posting address exists, the rule matches.
 
     >>> msg = message_from_string("""\
     ... From: aperson@example.com
-    ... List-Post: not-this-list@example.com
-    ... List-Post: _xtest@example.com
-    ... List-Post: foo@example.com
+    ... X-Loop: not-this-list@example.com
+    ... X-Loop: _xtest@example.com
+    ... X-Loop: test@example.com
     ...
     ... An important message.
     ... """)

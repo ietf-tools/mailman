@@ -127,6 +127,7 @@ the recipient headers so that users will be able to reply back to the list.
     From: aperson@example.com
     X-Mailman-Version: ...
     Precedence: list
+    X-Loop: test@example.com
     Cc: My test mailing list <test@example.com>
     <BLANKLINE>
     <BLANKLINE>

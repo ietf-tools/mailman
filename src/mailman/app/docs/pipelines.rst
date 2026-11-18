@@ -50,6 +50,7 @@ come later during delivery).
     X-Message-ID-Hash: 4CMWUN6BHVCMHMDAOSJZ2Q72G5M32MWB
     X-Mailman-Version: ...
     Precedence: list
+    X-Loop: test@example.com
     Subject: [Test] My first post
     List-Id: <test.example.com>
     Archived-At: <http://example.com/.../4CMWUN6BHVCMHMDAOSJZ2Q72G5M32MWB>
@@ -89,6 +90,7 @@ processing queues.
     X-Message-ID-Hash: 4CMWUN6BHVCMHMDAOSJZ2Q72G5M32MWB
     X-Mailman-Version: ...
     Precedence: list
+    X-Loop: test@example.com
     Subject: [Test] My first post
     List-Id: <test.example.com>
     ...
@@ -126,6 +128,7 @@ delivered to end recipients.
     X-Message-ID-Hash: 4CMWUN6BHVCMHMDAOSJZ2Q72G5M32MWB
     X-Mailman-Version: ...
     Precedence: list
+    X-Loop: test@example.com
     Subject: [Test] My first post
     List-Id: <test.example.com>
     ...
@@ -157,6 +160,7 @@ There's now one message in the digest mailbox, getting ready to be sent.
     X-Message-ID-Hash: 4CMWUN6BHVCMHMDAOSJZ2Q72G5M32MWB
     X-Mailman-Version: ...
     Precedence: list
+    X-Loop: test@example.com
     Subject: [Test] My first post
     List-Id: <test.example.com>
     ...
