@@ -20,6 +20,7 @@
 import unittest
 
 from mailman.app.lifecycle import create_list
+from mailman.config import config
 from mailman.rules import loop
 from mailman.testing.helpers import specialized_message_from_string as mfs
 from mailman.testing.layers import ConfigLayer
@@ -39,7 +40,7 @@ class TestLoop(unittest.TestCase):
 From: anne@example.com
 To: test@example.com
 Subject: A Subject
-List-Post: test@example.com
+X-Loop: test@example.com
 Message-ID: <ant>
 
 A message body.
@@ -50,3 +51,42 @@ A message body.
         self.assertTrue(result)
         self.assertEqual(msgdata['moderation_reasons'],
                          ['Message has already been posted to this list'])
+
+    def test_loop_matches_second_loop_header(self):
+        msg = mfs("""\
+From: anne@example.com
+To: test@example.com
+Subject: A Subject
+X-Loop: another@example.com
+X-Loop: test@example.com
+Message-ID: <ant>
+
+A message body.
+""")
+        rule = loop.Loop()
+        msgdata = {}
+        result = rule.check(self._mlist, msg, msgdata)
+        self.assertTrue(result)
+        self.assertEqual(
+            msgdata['moderation_reasons'],
+            ['Message has already been posted to this list'])
+
+    def test_loop_header_name_none(self):
+        config.push('test config', """
+        [mailman]
+        loop_check_header_name:
+        """)
+        self.addCleanup(config.pop, 'test config')
+        msg = mfs("""\
+From: anne@example.com
+To: test@example.com
+Subject: A Subject
+X-Loop: test@example.com
+Message-ID: <ant>
+
+A message body.
+""")
+        rule = loop.Loop()
+        msgdata = {}
+        result = rule.check(self._mlist, msg, msgdata)
+        self.assertFalse(result)

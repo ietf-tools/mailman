@@ -29,6 +29,7 @@ You can also get all the values for a particular section, such as the
     http_etag: ...
     layout: testing
     listname_chars: [-_.0-9a-z]
+    loop_check_header_name: X-Loop
     masthead_threshold: 4
     mitigate_owner_mail: no
     moderator_request_life: 180d

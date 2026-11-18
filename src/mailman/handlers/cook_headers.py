@@ -21,6 +21,7 @@ import logging
 
 from email.header import Header
 from email.utils import formataddr, parseaddr
+from mailman.config import config
 from mailman.core.i18n import _
 from mailman.interfaces.handler import IHandler
 from mailman.interfaces.mailinglist import Personalization, ReplyToMunging
@@ -86,6 +87,10 @@ def process(mlist, msg, msgdata):
     # sendmail docs, the most authoritative source of this header's semantics.
     if 'precedence' not in msg:
         msg['Precedence'] = 'list'
+    if config.mailman.loop_check_header_name:
+        msg.add_header(
+            config.mailman.loop_check_header_name,
+            mlist.posting_address)
     # Reply-To: munging.  Do not do this if the message is "fast tracked",
     # meaning it is internally crafted and delivered to a specific user.  BAW:
     # Yuck, I really hate this feature but I've caved under the sheer pressure
