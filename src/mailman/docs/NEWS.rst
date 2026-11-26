@@ -135,6 +135,8 @@ New Features
   ``reset_db_session_on_sighup: yes``.  Enable this only in test configurations.
   The default remains log reopening only; no database records are deleted.
   (:mr:`1542`)
+* Repeated email-based join requests for a pending subscription now resend
+  the existing confirmation email. (:issue:`1267`)
 
 Other
 -----

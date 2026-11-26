@@ -27,13 +27,16 @@ from mailman.interfaces.member import (
     DeliveryMode,
     MembershipIsBannedError,
 )
+from mailman.interfaces.pending import IPendings
 from mailman.interfaces.subscriptions import (
     ISubscriptionManager,
+    SubscriptionConfirmationNeededEvent,
     SubscriptionPendingError,
 )
 from mailman.interfaces.usermanager import IUserManager
 from public import public
 from zope.component import getUtility
+from zope.event import notify
 from zope.interface import implementer
 
 
@@ -125,7 +128,15 @@ other than the sender of the command.
                 MembershipIsBannedError) as e:
             print(str(e), file=results)
             results.send_response = True
-        except SubscriptionPendingError:
+        except SubscriptionPendingError as error:
+            # Resend the confirmation email for the existing pending request.
+            pendings = getUtility(IPendings).find(
+                mlist=mlist, pend_type='subscription')
+            for token, pendable in pendings:
+                if pendable['email'] == error.email:
+                    notify(SubscriptionConfirmationNeededEvent(
+                        mlist, token, pendable['email']))
+                    break
             # SubscriptionPendingError doesn't return an error message.
             listname = mlist.fqdn_listname                        # noqa: F841
             print(_('${person} has a pending subscription for ${listname}'),

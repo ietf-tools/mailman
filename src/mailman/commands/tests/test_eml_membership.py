@@ -29,7 +29,7 @@ from mailman.interfaces.pending import IPendings
 from mailman.interfaces.subscriptions import ISubscriptionManager
 from mailman.interfaces.usermanager import IUserManager
 from mailman.runners.command import Results
-from mailman.testing.helpers import set_preferred
+from mailman.testing.helpers import get_queue_messages, set_preferred
 from mailman.testing.layers import ConfigLayer
 from zope.component import getUtility
 
@@ -242,16 +242,61 @@ class TestJoin(unittest.TestCase):
         # pending subscription for this mailing list.
         anne = getUtility(IUserManager).create_user('anne@example.com')
         set_preferred(anne)
-        # Initiate a subscription.
+
+        # Initiate a subscription and capture the original confirmation email.
         ISubscriptionManager(self._mlist).register(anne)
-        # And try to subscribe.
+        initial_items = get_queue_messages('virgin', expected_count=1)
+        initial_message = initial_items[0].msg
+
+        # Get the token associated with the existing pending request.
+        pendings = list(getUtility(IPendings).find(
+            mlist=self._mlist, pend_type='subscription'))
+        self.assertEqual(len(pendings), 1)
+        token = pendings[0][0]
+
+        # And try to subscribe Anne again.
         msg = Message()
         msg['From'] = 'anne@example.com'
         results = Results()
         self._command.process(self._mlist, msg, {}, (), results)
+
         self.assertEqual(
             str(results).splitlines()[-1],
             'anne@example.com has a pending subscription for ant@example.com')
+
+        # A second confirmation email should be sent using the same token.
+        resent_items = get_queue_messages('virgin', expected_count=1)
+        resent_message = resent_items[0].msg
+
+        self.assertEqual(resent_message['To'], initial_message['To'])
+        self.assertEqual(resent_message['From'], initial_message['From'])
+        self.assertIn(token, resent_message['From'])
+
+    def test_join_pending_does_not_send_confirmation_to_other_sender(self):
+        self._mlist.subscription_policy = SubscriptionPolicy.confirm
+
+        anne = getUtility(IUserManager).create_user('anne@example.com')
+        set_preferred(anne)
+
+        # Create Anne's pending subscription.
+        ISubscriptionManager(self._mlist).register(anne)
+
+        # Consume the original confirmation email.
+        get_queue_messages('virgin', expected_count=1)
+
+        # Send a join command from Bob, requesting Anne's address.
+        msg = Message()
+        msg['From'] = 'bob@example.com'
+        results = Results()
+        self._command.process(
+            self._mlist, msg, {}, ('address=anne@example.com',), results)
+
+        # The resent confirmation must go to Anne, not Bob.
+        resent_items = get_queue_messages('virgin', expected_count=1)
+        resent_message = resent_items[0].msg
+
+        self.assertEqual(resent_message['To'], 'anne@example.com')
+        self.assertNotIn('bob@example.com', resent_message['To'])
 
     def test_join_posting_address(self):
         # Try to subscribe the list posting address.
