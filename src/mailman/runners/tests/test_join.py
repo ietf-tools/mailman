@@ -141,7 +141,15 @@ To: test-join@example.com
                                          subaddress='join'))
         self._runner.run()
         # This should send out an error email.
-        get_queue_messages('virgin', expected_count=1)
+        items = get_queue_messages('virgin', expected_count=2)
+
+        subjects = [str(item.msg['subject']) for item in items]
+
+        self.assertTrue(any(
+            subject.startswith('Your confirmation is needed')
+            for subject in subjects
+        ))
+        self.assertIn('The results of your email commands', subjects)
 
 
 class TestJoinWithDigests(unittest.TestCase):
