@@ -30,6 +30,7 @@ from contextlib import ExitStack, suppress
 from datetime import datetime, timedelta
 from flufl.lock import SEP
 from importlib.resources import as_file, files
+from lazr.config import as_boolean
 from mailman.bin.master import WatcherState
 from mailman.commands.cli_control import reopen, restart, start
 from mailman.config import config
@@ -323,3 +324,20 @@ class TestControlSimple(unittest.TestCase):
             result = self._command.invoke(restart, ('--quiet',))
         mock.assert_called_once_with(signal.SIGUSR1)
         self.assertEqual(result.output, '')
+
+    def test_no_runners_config_disables_all_runners(self):
+        with as_file(
+            files('mailman.commands.tests.data') / 'no-runners.cfg'
+        ) as cfg_path:
+            with open(cfg_path) as fp:
+                content = fp.read()
+            config.push('test_no_runners', content)
+            try:
+                for rc in config.runner_configs:
+                    self.assertFalse(
+                        as_boolean(rc.start),
+                        f'Runner {rc.name.removeprefix("runner.")} is not'
+                        f' disabled in {cfg_path}',
+                    )
+            finally:
+                config.pop('test_no_runners')
