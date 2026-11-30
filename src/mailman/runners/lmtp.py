@@ -217,7 +217,8 @@ class LMTPHandler:
             slog.info('Message %s rejected with defects\n%s',
                       msg['message-id'],
                       msg.defects)
-            return ERR_501 + f': {msg.defects}'
+            return CRLF.join(f'{ERR_501}: {msg.defects}'
+                             for _ in envelope.rcpt_tos)
         msg.original_size = len(envelope.content)
         add_message_hash(msg)
         msg['X-MailFrom'] = envelope.mail_from
