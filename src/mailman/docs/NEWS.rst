@@ -137,6 +137,21 @@ New Features
   (:mr:`1542`)
 * Repeated email-based join requests for a pending subscription now resend
   the existing confirmation email. (:issue:`1267`)
+* There is a new ``decorate_plain_text_in_place`` setting in the ``mailman``
+  section of mailman.cfg.  This defaults to ``yes`` to keep current behavior
+  but can be set to ``no`` to decorate text/plain messages by wrapping them in
+  multipart/mixed, as other content types are.
+* Mailman can add DKIM2 ``Message-Instance`` headers to outgoing messages, so
+  a DKIM2 verifier can undo the list's changes.  This is enabled by the new
+  ``message_instance`` setting in the ``mta`` section of mailman.cfg, which
+  defaults to ``no``.
+* A new list attribute ``dkim2_message_instance`` lets a list opt out of
+  DKIM2 ``Message-Instance`` headers.
+* A new ``dmarc_mitigate_action`` of ``defer_to_mta`` leaves ``From:`` to the
+  sending MTA, for a site whose MTA rewrites ``From:`` and signs.  Mailman
+  applies no DMARC mitigation and does not look the policy up; on a list with
+  ``Message-Instance`` headers ``From:`` is not made the list's posting
+  address.
 
 Other
 -----

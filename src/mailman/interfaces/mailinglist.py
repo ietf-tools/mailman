@@ -50,6 +50,10 @@ class DMARCMitigateAction(Enum):
     reject = 3
     # Messages From: domains with DMARC policy will be discarded.
     discard = 4
+    # Leave From: to the sending MTA, which rewrites it and signs: no DMARC
+    # mitigation here, and on a DKIM2 list From: is not made the list's
+    # posting address.
+    defer_to_mta = 5
 
 
 @public
@@ -256,6 +260,15 @@ class IMailingList(Interface):
 
     def confirm_address(cookie=''):
         """The address used for various forms of email confirmation."""
+
+    # DKIM2 attributes.
+
+    dkim2_message_instance = Attribute(
+        """Should DKIM2 Message-Instance headers be added to messages?
+
+        This only has an effect when the site enables them with the
+        message_instance setting in the [mta] section.
+        """)
 
     # DMARC attributes.
 

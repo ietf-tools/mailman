@@ -44,6 +44,7 @@ key, along with the names of the corresponding sections.
     [logging.config] path: mailman.log
     [logging.database] path: mailman.log
     [logging.debug] path: debug.log
+    [logging.dkim2] path: mailman.log
     [logging.error] path: mailman.log
     [logging.fromusenet] path: mailman.log
     [logging.gunicorn] path: mailman.log
