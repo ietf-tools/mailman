@@ -335,6 +335,37 @@ body
         self.assertIsInstance(event, HoldEvent)
         self.assertEqual(event.chain, config.chains['hold'])
 
+    def test_folded_header(self):
+        # A pattern matches across the point where a header is folded, as
+        # it would against the unfolded value (RFC 5322 section 2.2.3).
+        for eol in (b'\n', b'\r\n'):
+            with self.subTest(eol=eol):
+                msg = message_from_bytes(b"""\
+From: anne@example.com
+To: test@example.com
+Subject: Buy cheap
+ watches now
+Message-ID: <ant>
+
+body
+""".replace(b'\n', eol), Message)
+                msgdata = {}
+                header_matches = IHeaderMatchList(self._mlist)
+                header_matches.clear()
+                header_matches.append('Subject', 'cheap watches', 'hold')
+                events = []
+                with event_subscribers(events.append):
+                    process(self._mlist, msg, msgdata,
+                            start_chain='header-match')
+                self.assertEqual(len(events), 1)
+                event = events[0]
+                self.assertIsInstance(event, HoldEvent)
+                self.assertEqual(event.chain, config.chains['hold'])
+                # The message itself is not changed.
+                self.assertEqual(
+                    msg['subject'],
+                    'Buy cheap' + eol.decode() + ' watches now')
+
     def test_get_all_returns_non_string(self):
         # Test case where msg.get_all() returns header instance.
         msg = message_from_bytes(b"""\

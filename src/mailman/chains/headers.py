@@ -33,6 +33,8 @@ from zope.interface import implementer
 
 log = logging.getLogger('mailman.error')
 _RULE_COUNTER = count(1)
+# A line break followed by white space, as left in a folded header field.
+_FOLD = re.compile(r'\r?\n(?=[ \t])')
 
 
 def _make_rule_name(suffix):
@@ -103,8 +105,9 @@ class HeaderMatchRule:
         for value in headers:
             if isinstance(value, Header):
                 value = value.encode()
-            # RFC2047 decode, but don't change value as it affects the msg.
-            new_value = str(make_header(decode_header(value)))
+            # Unfold (RFC 5322 section 2.2.3) and RFC2047 decode, but don't
+            # change value as it affects the msg.
+            new_value = str(make_header(decode_header(_FOLD.sub('', value))))
             try:
                 mo = re.search(self.pattern, new_value, re.IGNORECASE)
             except re.error as error:

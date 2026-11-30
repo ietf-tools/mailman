@@ -96,6 +96,9 @@ Bugs fixed
 * Pre-confirmed unsubscription requests now require moderator approval when the
   unsubscription policy is ``confirm_then_moderate``, instead of immediately
   unsubscribing the member.  (:issue:`1294`)
+* ``header_matches`` patterns are now matched against the unfolded header
+  value, so a pattern such as ``cheap watches`` matches a Subject folded
+  between the two words.
 
 New Features
 ------------
