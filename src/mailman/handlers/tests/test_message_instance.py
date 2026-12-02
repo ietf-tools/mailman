@@ -1292,10 +1292,10 @@ This is a test.
     def test_egress_records_bcc_removal(self):
         # smtplib.send_message drops Bcc; egress removes it first so the
         # Recipe says so and undoing it gives back what arrived.
+        # An empty Bcc hides nothing, so the Recipe may restore it.
         raw = (b'To: ant@example.com\r\n'
                b'From: aperson@example.com\r\n'
                b'Bcc: \r\n'
-               b'Resent-Bcc: hidden@example.com\r\n'
                b'Message-ID: <alpha>\r\n'
                b'Subject: has a Bcc\r\n'
                b'\r\n'
@@ -1306,15 +1306,118 @@ This is a test.
         self._ingress.process(self._mlist, msg, msgdata)
         self._egress.process(self._mlist, msg, msgdata)
         self.assertIsNone(msg['bcc'])
-        self.assertIsNone(msg['resent-bcc'])
         _, hashes2, recipe = parse_instance(msg['message-instance'])
         self.assertEqual(recipe['h']['bcc'], [{'d': ['']}])
-        self.assertEqual(recipe['h']['resent-bcc'],
-                         [{'d': ['hidden@example.com']}])
         # m=1 describes the message as it will be sent ...
         self.assertEqual(hashes2['h'][1], b64(compute_header_hash(msg)))
         # ... and its Recipe rebuilds the post as received.
         _assert_undoes_to_snapshot(self, msg, msgdata)
+
+    def _assert_not_republished(self, msg, *secrets):
+        # Every copy gets an m=1, but neither its Recipe nor any other
+        # header field carries what Mailman removed to keep secret.
+        self.assertEqual(get_max_instance_version(msg), 1)
+        _, hashes, recipe = parse_instance(msg['message-instance'])
+        self.assertEqual(hashes['h'][1], b64(compute_header_hash(msg)))
+        self.assertNotIn('h', recipe or {})
+        sent = msg.as_string()
+        for secret in secrets:
+            self.assertNotIn(secret, json.dumps(recipe))
+            self.assertNotIn(secret, sent)
+
+    def test_egress_does_not_republish_a_bcc(self):
+        raw = (b'To: ant@example.com\r\n'
+               b'From: aperson@example.com\r\n'
+               b'Resent-Bcc: hidden@example.com\r\n'
+               b'Message-ID: <alpha>\r\n'
+               b'Subject: has a Resent-Bcc\r\n'
+               b'\r\n'
+               b'Hello world.\r\n')
+        msg = _msg_from_bytes(raw)
+        _arrive(msg, raw)
+        msgdata = {}
+        self._ingress.process(self._mlist, msg, msgdata)
+        self._egress.process(self._mlist, msg, msgdata)
+        self.assertIsNone(msg['resent-bcc'])
+        self._assert_not_republished(msg, 'hidden@example.com')
+
+    def _approved_post(self, password):
+        raw = _crlf("""\
+To: ant@example.com
+From: aperson@example.com
+Approved: {}
+Message-ID: <alpha>
+Subject: approved
+
+Hello world.
+""".format(password).encode('us-ascii'))
+        msg = _msg_from_bytes(raw)
+        _arrive(msg, raw)
+        msgdata = {}
+        self._ingress.process(self._mlist, msg, msgdata)
+        approved = config.rules['approved'].check(self._mlist, msg, msgdata)
+        config.handlers['cleanse'].process(self._mlist, msg, msgdata)
+        self._egress.process(self._mlist, msg, msgdata)
+        return approved, msg
+
+    def test_egress_does_not_republish_the_moderator_password(self):
+        self._mlist.moderator_password = config.password_context.encrypt(
+            'super secret')
+        approved, msg = self._approved_post('super secret')
+        self.assertTrue(approved)
+        self.assertIsNone(msg['approved'])
+        self._assert_not_republished(msg, 'super secret')
+
+    def test_egress_does_not_republish_a_wrong_password_guess(self):
+        self._mlist.moderator_password = config.password_context.encrypt(
+            'super secret')
+        approved, msg = self._approved_post('nearly secret')
+        self.assertFalse(approved)
+        self.assertIsNone(msg['approved'])
+        self._assert_not_republished(msg, 'nearly secret')
+
+    def test_egress_does_not_republish_an_anonymous_poster(self):
+        self._mlist.anonymous_list = True
+        raw = _crlf(b"""\
+To: ant@example.com
+From: Anne Person <aperson@example.com>
+Reply-To: areply@example.com
+Sender: asender@example.com
+Organization: Anne Corp
+Message-ID: <anne-1@example.com>
+Subject: anonymous
+
+Hello world.
+""")
+        msg = _msg_from_bytes(raw)
+        _arrive(msg, raw)
+        msgdata = {}
+        self._ingress.process(self._mlist, msg, msgdata)
+        config.handlers['cleanse'].process(self._mlist, msg, msgdata)
+        self._egress.process(self._mlist, msg, msgdata)
+        self.assertNotIn('aperson', msg['from'])
+        self._assert_not_republished(
+            msg, 'aperson@example.com', 'areply@example.com',
+            'asender@example.com', 'Anne Corp', 'anne-1@example.com')
+
+    def test_signed_post_with_a_password_gets_no_instance(self):
+        # There is no null header Recipe, so a signed post whose headers
+        # cannot be given back without the password gets no m=2.
+        self._mlist.moderator_password = config.password_context.encrypt(
+            'super secret')
+        msg = self._make_7bit_msg()
+        msg['Approved'] = 'super secret'
+        msg['Message-Instance'] = build_instance_value(
+            1, compute_header_hash(msg), compute_body_hash(msg))
+        _sign_upstream(msg)
+        msgdata = {}
+        self._ingress.process(self._mlist, msg, msgdata)
+        self.assertTrue(
+            config.rules['approved'].check(self._mlist, msg, msgdata))
+        config.handlers['cleanse'].process(self._mlist, msg, msgdata)
+        self._egress.process(self._mlist, msg, msgdata)
+        self.assertEqual(get_max_instance_version(msg), 1)
+        self.assertNotIn('super secret', msg.as_string())
 
     def test_egress_after_a_retry_adds_no_second_instance(self):
         # BulkDelivery decorates and runs egress on the queued message
