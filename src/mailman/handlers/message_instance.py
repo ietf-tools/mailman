@@ -878,6 +878,25 @@ _MAILMAN_STAMPED = ('message-id-hash',)
 SEND_MESSAGE_DROPS = ('bcc', 'resent-bcc')
 public(SEND_MESSAGE_DROPS=SEND_MESSAGE_DROPS)
 
+# Header fields Mailman deletes so that their values go no further: the
+# moderator password (approved rule, cleanse) and blind copies.  A header
+# Recipe would have to give their values back to every recipient.
+_SECRET_HEADERS = ('approved', 'approve', 'urgent', 'bcc', 'resent-bcc')
+
+
+def _has_secret_headers(mlist, msg):
+    """Whether the headers as received hold values Mailman hides.
+
+    On an anonymous list that is the poster's identity; otherwise it is
+    any non-empty value logged for one of _SECRET_HEADERS.
+    """
+    if mlist.anonymous_list:
+        return True
+    header_log = msg.header_log or {}
+    return any(str(value).strip()
+               for name in _SECRET_HEADERS
+               for value in header_log.get(name, ()))
+
 
 def _strip_stamped(msg):
     """Return a deep copy of msg with the Mailman-stamped header(s) removed."""
@@ -1037,7 +1056,16 @@ class MessageInstanceEgress:
                 body_recipe = NULL_BODY_RECIPE
         if h_hash != snapshot['header_hash']:
             previous = previous_header_pairs(msg)
-            if (previous is None or
+            if _has_secret_headers(mlist, msg):
+                # Rebuilding the headers as received would republish what
+                # Mailman removed, so there is no header Recipe: a signed
+                # post gets no instance, and an unsigned post an m=1
+                # without one.
+                log.info('No header Recipe: it would restore hidden '
+                         'header values')
+                if snapshot['version'] > 0:
+                    return
+            elif (previous is None or
                     hash_header_pairs(previous) != snapshot['header_hash']):
                 # A header change the log did not see.  There is no null
                 # header Recipe, so a signed post gets no instance, and an
