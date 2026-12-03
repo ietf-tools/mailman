@@ -268,6 +268,63 @@ A message body.
         result = rule.check(self._mlist, msg, msgdata)
         self.assertFalse(result, 'NonmemberModeration rule should miss')
 
+    def test_accept_these_nonmembers_at_list_preferred_address(self):
+        # A member of the @list subscribed as a user (through the user's
+        # preferred address) is accepted too.
+        rule = moderation.NonmemberModeration()
+        user_manager = getUtility(IUserManager)
+        setattr(self._mlist,
+                'accept_these_nonmembers', ['@bee@example.com'])
+        olist = create_list('bee@example.com')
+        anne = user_manager.create_user('anne@example.com')
+        set_preferred(anne)
+        olist.subscribe(anne, MemberRole.member)
+        msg = mfs("""\
+From: anne@example.com
+To: test@example.com
+Subject: A test message
+Message-ID: <ant>
+MIME-Version: 1.0
+
+A message body.
+""")
+        msgdata = {}
+        result = rule.check(self._mlist, msg, msgdata)
+        self.assertFalse(result, 'NonmemberModeration rule should miss')
+
+    def test_accept_these_nonmembers_at_list_dangling_member(self):
+        # Another process can delete an address of the @list while this
+        # rule runs (IUserManager.delete_address from `mailman shell`).
+        # A member the rule has already read then finds its address gone,
+        # and Member.address raised AttributeError, so the message was
+        # shunted.  The rule must not read every member's address.
+        rule = moderation.NonmemberModeration()
+        user_manager = getUtility(IUserManager)
+        setattr(self._mlist,
+                'accept_these_nonmembers', ['@bee@example.com'])
+        olist = create_list('bee@example.com')
+        anne = user_manager.create_address('anne@example.com')
+        olist.subscribe(anne, MemberRole.member)
+        cris = user_manager.create_address('cris@example.com')
+        member = olist.subscribe(cris, MemberRole.member)
+        # Give cris's membership no address and no user, which is what
+        # the rule sees once the delete has committed.  Deleting the
+        # address row itself is refused by the foreign key on PostgreSQL
+        # and MySQL.
+        member._address = None
+        msg = mfs("""\
+From: anne@example.com
+To: test@example.com
+Subject: A test message
+Message-ID: <ant>
+MIME-Version: 1.0
+
+A message body.
+""")
+        msgdata = {}
+        result = rule.check(self._mlist, msg, msgdata)
+        self.assertFalse(result, 'NonmemberModeration rule should miss')
+
     def test_accept_these_nonmembers_not_in_at_list(self):
         # Test the legacy @fqdn_listname feature.
         rule = moderation.NonmemberModeration()
