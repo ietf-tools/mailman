@@ -158,7 +158,7 @@ Other
 
 Python Support
 --------------
-* Drop support for Python 3.9 (EOL).
+* Drop support for Python 3.9, 3.10 (EOL).
 
 .. _news-3.3.10:
 

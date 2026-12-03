@@ -8,8 +8,8 @@ Copyright (C) 2008-2025 by the Free Software Foundation, Inc.
 Requirements
 ============
 
-For the Core, Python 3.10 or newer is required.  It may be the default
-'python3' on your ``$PATH`` or it may be accessible via the ``python3.10`` or
+For the Core, Python 3.11 or newer is required.  It may be the default
+'python3' on your ``$PATH`` or it may be accessible via the ``python3.11`` or
 other recent binary with the version in the name.  (Note that at the time of
 writing, some essential dependencies do not support Python 3.14 or later.)  If
 your operating system does not include Python 3, see
