@@ -20,6 +20,7 @@
 import unittest
 
 from mailman.app.lifecycle import create_list
+from mailman.config import config
 from mailman.interfaces.action import Action
 from mailman.interfaces.bans import IBanManager
 from mailman.interfaces.member import MemberRole
@@ -31,6 +32,7 @@ from mailman.testing.helpers import (
     specialized_message_from_string as mfs,
 )
 from mailman.testing.layers import ConfigLayer
+from sqlalchemy import text
 from zope.component import getUtility
 
 
@@ -255,6 +257,65 @@ A message body.
         olist = create_list('bee@example.com')
         anne = user_manager.create_address('anne@example.com')
         olist.subscribe(anne, MemberRole.member)
+        msg = mfs("""\
+From: anne@example.com
+To: test@example.com
+Subject: A test message
+Message-ID: <ant>
+MIME-Version: 1.0
+
+A message body.
+""")
+        msgdata = {}
+        result = rule.check(self._mlist, msg, msgdata)
+        self.assertFalse(result, 'NonmemberModeration rule should miss')
+
+    def test_accept_these_nonmembers_at_list_preferred_address(self):
+        # A member of the @list subscribed as a user (through the user's
+        # preferred address) is accepted too.
+        rule = moderation.NonmemberModeration()
+        user_manager = getUtility(IUserManager)
+        setattr(self._mlist,
+                'accept_these_nonmembers', ['@bee@example.com'])
+        olist = create_list('bee@example.com')
+        anne = user_manager.create_user('anne@example.com')
+        set_preferred(anne)
+        olist.subscribe(anne, MemberRole.member)
+        msg = mfs("""\
+From: anne@example.com
+To: test@example.com
+Subject: A test message
+Message-ID: <ant>
+MIME-Version: 1.0
+
+A message body.
+""")
+        msgdata = {}
+        result = rule.check(self._mlist, msg, msgdata)
+        self.assertFalse(result, 'NonmemberModeration rule should miss')
+
+    def test_accept_these_nonmembers_at_list_dangling_member(self):
+        # Another process can delete an address of the @list while this
+        # rule runs (IUserManager.delete_address from `mailman shell`).
+        # The rule must not read every member's address: a member row
+        # whose address has gone made it raise AttributeError and shunt
+        # the message.
+        rule = moderation.NonmemberModeration()
+        user_manager = getUtility(IUserManager)
+        setattr(self._mlist,
+                'accept_these_nonmembers', ['@bee@example.com'])
+        olist = create_list('bee@example.com')
+        anne = user_manager.create_address('anne@example.com')
+        olist.subscribe(anne, MemberRole.member)
+        cris = user_manager.create_address('cris@example.com')
+        olist.subscribe(cris, MemberRole.member)
+        config.db.commit()
+        # Leave cris's member row pointing at an address that no longer
+        # exists, as a concurrent delete does.
+        config.db.store.execute(
+            text('DELETE FROM address WHERE email = :email'),
+            {'email': 'cris@example.com'})
+        config.db.store.expire_all()
         msg = mfs("""\
 From: anne@example.com
 To: test@example.com

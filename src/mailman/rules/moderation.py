@@ -236,11 +236,10 @@ def _at_list(mlist, action_name, addr, sender):
         if olist is None:
             msg = 'No such list'
         else:
-            if sender in [member.address.email for
-                          member in olist.members.members]:
-                return True
-            else:
-                return False
+            # Look the sender up instead of reading every member's address.
+            # That is one query instead of one per member, and it can't fail
+            # on a member whose address another process has just deleted.
+            return olist.members.get_member(sender) is not None
     log.error("Bad at_list '{}' in "
               '{}_these_nonmembers for {}: {}'
               .format(addr, action_name, mlist.list_id, msg))
