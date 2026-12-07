@@ -440,6 +440,35 @@ class TestSubscriptionService(unittest.TestCase):
         self.assertEqual(success, set())
         self.assertEqual(fail, set(['bart@example.com']))
 
+    def test_unsubscribe_members_mixed_case(self):
+        # Addresses are matched case-insensitively and reported as given.
+        ant = create_list('ant@example.com')
+        ant.admin_immed_notify = False
+        # Elle subscribes as a mixed-case address, Fred as a user whose
+        # preferred address is mixed case, Gwen in lower case.
+        elle = self._user_manager.create_address('Elle@Example.com')
+        elle.verified_on = now()
+        ant.subscribe(elle, MemberRole.member)
+        fred = self._user_manager.create_user('Fred@Example.com')
+        set_preferred(fred)
+        ant.subscribe(fred, MemberRole.member)
+        gwen = self._user_manager.create_address('gwen@example.com')
+        gwen.verified_on = now()
+        ant.subscribe(gwen, MemberRole.member)
+        success, fail = self._service.unsubscribe_members(
+            ant.list_id, [
+                'elle@example.com',
+                'FRED@EXAMPLE.COM',
+                'Gwen@Example.com',
+                'gwen@example.com',
+                'Nobody@Example.com',
+                ])
+        self.assertEqual(success, set([
+            'elle@example.com', 'FRED@EXAMPLE.COM',
+            'Gwen@Example.com', 'gwen@example.com']))
+        self.assertEqual(fail, set(['Nobody@Example.com']))
+        self.assertEqual(len(list(ant.members.members)), 0)
+
     def test_find_members_issue_227(self):
         # A user is subscribed to a list with their preferred address.  They
         # have a different secondary linked address which is not subscribed.

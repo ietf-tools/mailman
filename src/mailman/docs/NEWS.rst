@@ -22,6 +22,9 @@ Configuration
 
 Bugs fixed
 ----------
+* Mass unsubscription (``DELETE`` on a list's member roster) now matches
+  addresses case-insensitively, so addresses given in a different case from
+  the subscribed address are unsubscribed. (:issue:`1304`)
 * The implicit destination rejection reason now says the list is not
   explicitly addressed. (:issue:`1286`)
 * The ``addmembers`` command and REST API now populate an empty display

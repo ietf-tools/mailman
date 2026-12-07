@@ -194,18 +194,24 @@ class SubscriptionService:
         q_member = store.query(Member).filter(
             Member.list_id == list_id,
             Member.role == MemberRole.member)
+        # Addresses are stored in lower case, so look each one up in lower
+        # case, once, and report it as it was given.
+        results = {}
         # De-duplicate.
         for email in set(emails):
-            unsubscribed = False
-            # Join with a queries matching the email address and preferred
-            # address of any subscribed user.
-            q_address = q_member.join(Member._address).filter(
-                Address.email == email)
-            q_user = q_member.join(Member._user).join(
-                User._preferred_address).filter(Address.email == email)
-            members = q_address.union(q_user).all()
-            for member in members:
-                member.unsubscribe()
-                unsubscribed = True
-            (success if unsubscribed else fail).add(email)
+            key = email.lower()
+            if key not in results:
+                unsubscribed = False
+                # Join with a queries matching the email address and preferred
+                # address of any subscribed user.
+                q_address = q_member.join(Member._address).filter(
+                    Address.email == key)
+                q_user = q_member.join(Member._user).join(
+                    User._preferred_address).filter(Address.email == key)
+                members = q_address.union(q_user).all()
+                for member in members:
+                    member.unsubscribe()
+                    unsubscribed = True
+                results[key] = unsubscribed
+            (success if results[key] else fail).add(email)
         return success, fail
