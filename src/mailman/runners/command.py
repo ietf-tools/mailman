@@ -37,6 +37,7 @@ from mailman.email.message import UserNotification
 from mailman.interfaces.autorespond import ResponseAction
 from mailman.interfaces.command import ContinueProcessing, IEmailResults
 from mailman.interfaces.languages import ILanguageManager
+from mailman.utilities.string import oneline
 from public import public
 from zope.component import getUtility
 from zope.interface import implementer
@@ -186,11 +187,14 @@ class CommandRunner(Runner):
         # Include just a few key pieces of information from the original: the
         # sender, date, and message id.
         print(_('- Original message details:'), file=results)
-        subject = str(make_header(decode_header(                 # noqa: F841
-            msg.get('subject', 'n/a'))))
+        # A header that can't be decoded (e.g. Outlook's CP50220 extension
+        # kanji in an ISO-2022-JP encoded-word) must not shunt the command,
+        # so fall back to the raw header text.
+        subject = oneline(msg.get('subject', 'n/a'),            # noqa: F841
+                          in_unicode=True)
         date = msg.get('date', 'n/a')                            # noqa: F841
-        from_ = str(make_header(decode_header(                   # noqa: F841
-            msg.get('from', 'n/a'))))
+        from_ = oneline(msg.get('from', 'n/a'),                  # noqa: F841
+                        in_unicode=True)
         print(_('    From: ${from_}'), file=results)
         print(_('    Subject: ${subject}'), file=results)
         print(_('    Date: ${date}'), file=results)

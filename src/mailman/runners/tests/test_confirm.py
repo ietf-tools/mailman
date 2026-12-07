@@ -405,3 +405,61 @@ bad-command
         payload = msg_result.get_payload(decode=True).decode()
         self.assertIn('Ана <anne@example.org>', payload)
         self.assertIn('Къща', payload)
+
+    def test_confirm_with_undecodable_from(self):
+        # Outlook encodes Japanese display names as ISO-2022-JP but uses
+        # Microsoft's CP50220 extensions, which strict ISO-2022-JP rejects.
+        # Here the name is 髙山, where 髙 (hashigo-daka) is the IBM extension
+        # kanji at JIS 0x7C62.  Decoding the From header for the reply must
+        # not crash the runner and shunt the confirmation.
+        to = 'test-confirm+{}@example.com'.format(self._token)
+        msg = mfs("""\
+From: =?iso-2022-jp?B?GyRCfGI7MxsoQg==?= <anne@example.org>
+Subject: Re: Your confirmation is needed
+
+""")
+        msg['To'] = to
+        self._commandq.enqueue(msg, dict(listid='test.example.com',
+                                         subaddress='confirm'))
+        self._runner.run()
+        get_queue_messages('shunt', expected_count=0)
+        # Anne is now a confirmed member.
+        member = self._mlist.members.get_member('anne@example.org')
+        self.assertIsNotNone(member)
+
+    def test_confirm_with_undecodable_subject(self):
+        # The same for the Subject header.
+        to = 'test-confirm+{}@example.com'.format(self._token)
+        msg = mfs("""\
+From: anne@example.org
+Subject: =?iso-2022-jp?B?GyRCfGI7MxsoQg==?=
+
+""")
+        msg['To'] = to
+        self._commandq.enqueue(msg, dict(listid='test.example.com',
+                                         subaddress='confirm'))
+        self._runner.run()
+        get_queue_messages('shunt', expected_count=0)
+        member = self._mlist.members.get_member('anne@example.org')
+        self.assertIsNotNone(member)
+
+    def test_reply_with_undecodable_from_and_subject(self):
+        # When a reply is sent, the headers that can't be decoded are shown
+        # as they were received.
+        get_queue_messages('virgin')
+        msg = mfs("""\
+From: =?iso-2022-jp?B?GyRCfGI7MxsoQg==?= <anne@example.org>
+Subject: =?iso-2022-jp?B?GyRCfGI7MxsoQg==?=
+
+bad-command
+""")
+        self._commandq.enqueue(msg, dict(listid='test.example.com',
+                                         subaddress='confirm'))
+        self._runner.run()
+        get_queue_messages('shunt', expected_count=0)
+        items = get_queue_messages('virgin', expected_count=1)
+        payload = items[0].msg.get_payload(decode=True).decode()
+        self.assertIn(
+            'From: =?iso-2022-jp?B?GyRCfGI7MxsoQg==?= <anne@example.org>',
+            payload)
+        self.assertIn('Subject: =?iso-2022-jp?B?GyRCfGI7MxsoQg==?=', payload)
