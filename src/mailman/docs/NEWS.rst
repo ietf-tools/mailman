@@ -22,6 +22,9 @@ Configuration
 
 Bugs fixed
 ----------
+* Mass unsubscription (``DELETE`` on a list's member roster) now matches
+  addresses case-insensitively, so addresses given in a different case from
+  the subscribed address are unsubscribed. (:issue:`1304`)
 * The implicit destination rejection reason now says the list is not
   explicitly addressed. (:issue:`1286`)
 * The ``addmembers`` command and REST API now populate an empty display
@@ -176,7 +179,13 @@ Other
 
 Python Support
 --------------
-* Drop support for Python 3.9 (EOL).
+* Drop support for Python 3.9, 3.10 (EOL).
+
+Python Support
+--------------
+* Add support for Python 3.13.
+* Add support for Python 3.14. (:mr:`1392`)
+  NOTE: The current releases of aiosmtpd does not support Python 3.14+.
 
 .. _news-3.3.10:
 
@@ -263,6 +272,10 @@ Packaging
 * Migrate to using the new standard `pyproject.toml` for Python packaging
   instead of setup.py. This also moves from setuptools to pdm to be used
   as the build backend.
+
+Python Support
+--------------
+* Add support for Python 3.12.
 
 .. _news-3.3.9:
 
